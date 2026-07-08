@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+*.log
+.DS_Store
+.env
+.dev.vars
+# dist/ is intentionally committed — GitHub Actions run the bundled dist/index.js

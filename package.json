@@ -1,0 +1,38 @@
+{
+  "name": "wordis-bond-test-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action that runs a Word Is Bond voice-agent test suite in CI and fails the check on score or outcome regression.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Latimer Woods Technologies",
+  "homepage": "https://github.com/Latimer-Woods-Tech/wordis-bond-test-action",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Latimer-Woods-Tech/wordis-bond-test-action.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "ncc build src/index.ts -o dist --source-map --license licenses.txt",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "all": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.0",
+    "@latimer-woods-tech/wordis-bond": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.18.1",
+    "@typescript-eslint/parser": "^8.18.1",
+    "@vercel/ncc": "^0.38.3",
+    "eslint": "^8.57.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

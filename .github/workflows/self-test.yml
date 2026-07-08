@@ -1,0 +1,43 @@
+name: Self-test (demo agent)
+
+# Runs THIS action against the hosted Word Is Bond demo agent to prove the bundled
+# dist/ actually works end-to-end. It is gated on a repository variable so the repo
+# builds cleanly before the founder wires the credential.
+#
+# To enable (founder, one-time):
+#   1. Add a repository SECRET  `WORDIS_BOND_API_KEY`  = a wb_live_… key for the org account.
+#   2. Add a repository VARIABLE `WB_DEMO_SUITE_ID`     = a suite id in that account whose
+#      targetAgent is { transport: "direct", peerId: "wb-demo-dental" }.
+# The job is skipped until WB_DEMO_SUITE_ID is set.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    if: ${{ vars.WB_DEMO_SUITE_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the hosted demo agent
+        id: wb
+        uses: ./
+        with:
+          api-key: ${{ secrets.WORDIS_BOND_API_KEY }}
+          suite-id: ${{ vars.WB_DEMO_SUITE_ID }}
+          target: 'wb-demo-dental'
+          fail-on: threshold
+          threshold: '50'
+
+      - name: Show result
+        if: always()
+        run: |
+          echo "score=${{ steps.wb.outputs.score }}"
+          echo "passed=${{ steps.wb.outputs.passed }}"
+          echo "report=${{ steps.wb.outputs.report-url }}"

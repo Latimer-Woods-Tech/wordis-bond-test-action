@@ -1,0 +1,63 @@
+name: 'Word Is Bond — Voice Agent Test'
+description: 'Test a voice agent you run against a scenario suite in CI and fail the build on a score or outcome regression.'
+author: 'Latimer Woods Technologies'
+branding:
+  icon: 'check-circle'
+  color: 'purple'
+
+inputs:
+  api-key:
+    description: 'Word Is Bond API key (wb_live_…). Store it as a repository secret and pass it here. Get one free at https://studio.wordis-bond.com.'
+    required: true
+  suite-id:
+    description: 'The id of the scenario suite to run (created in the Studio or via POST /api/tests/suites).'
+    required: true
+  target:
+    description: >-
+      The agent under test — a system you run. A SIP URI (sip:agent@host), a WebSocket URL
+      (wss://…), a hosted agent id (e.g. wb-demo-dental), or a (paid, pro+) E.164 number
+      (+14155550123). Runs SIP-direct by default so CI minutes stay on the near-free tier.
+    required: true
+  threshold:
+    description: 'Minimum passing score (0–100). If set, the run fails when the score is below it. Enforced regardless of fail-on.'
+    required: false
+  baseline:
+    description: 'A prior run id to compare against for regression gating. Defaults to the previous run in the suite trend history.'
+    required: false
+  fail-on:
+    description: 'What to gate on: "regression" (default, score drop vs baseline), "threshold" (score below threshold), or "outcome" (Outcome Verification assertions).'
+    required: false
+    default: 'regression'
+  goal:
+    description: 'Optional goal override passed to the synthetic caller.'
+    required: false
+  language:
+    description: 'Optional language override (default: en).'
+    required: false
+  api-url:
+    description: 'Override the API origin (for staging). Defaults to https://api.wordis-bond.com.'
+    required: false
+  timeout:
+    description: 'Maximum seconds to wait for a live run to complete before failing. Default 600.'
+    required: false
+    default: '600'
+  poll-interval:
+    description: 'Seconds between run-status polls. Default 5.'
+    required: false
+    default: '5'
+
+outputs:
+  score:
+    description: 'The aggregate (worst-case) score of the run, 0–100.'
+  passed:
+    description: '"true" if the gate passed, "false" otherwise.'
+  delta:
+    description: 'Score change vs the baseline (regression gate only), or empty when no baseline exists.'
+  run-id:
+    description: 'The id of the primary run.'
+  report-url:
+    description: 'The shareable, tokenized public report URL for the primary run.'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
